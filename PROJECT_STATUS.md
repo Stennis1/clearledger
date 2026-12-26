@@ -2,16 +2,16 @@
 
 Last updated: 26 December 2026
 
-**Current milestone:** M0 Set up
-**Next task:** merge the M0 pull request, then open M1 pull request 1 (tests that capture today's behaviour, plus failing tests for F1 to F7)
+**Current milestone:** M1 Correct application (M0 done, waiting to merge)
+**Next task:** M1 pull request 2: Compose health check fix (F8), resource limits, named volumes
 
 ## Milestones
 
 | Milestone | State |
 |---|---|
 | Audit of upstream commit `4374717` | Done |
-| M0 Set up | In progress |
-| M1 Correct application (F1 to F8) | Not started |
+| M0 Set up | Done |
+| M1 Correct application (F1 to F8) | In progress: pull request 1 of 4 |
 | M2 Trusted pipeline | Not started |
 | M3 Kubernetes and GitOps | Not started |
 | M4 Security | Not started |
@@ -29,7 +29,7 @@ Last updated: 26 December 2026
 
 ## First M1 pull requests, in order
 
-1. Tests that capture today's behaviour, plus failing tests for F1 to F7
+1. ~~Tests that capture today's behaviour, plus failing tests for F1 to F7~~ Done
 2. Compose health check fix (F8), resource limits, named volumes
 3. Money in minor units, input limits, overdraft rule, Alembic migrations
 4. Transactional outbox, Redis Streams, stored per-user alerts
@@ -60,11 +60,31 @@ Last updated: 26 December 2026
 
 ## Verified commands
 
-None on this laptop yet.
+| Command | Result | Date |
+|---|---|---|
+| `make test` | auth 16 passed, 2 expected failures; ledger 18 passed, 5; notification 6 passed, 7. No errors | 26 Dec 2026 |
+
+Branch coverage at the start of M1 (includes code run by expected-failure tests): auth 90%, ledger 94%,
+notification 93%.
+
+## Defect tests waiting for a fix
+
+Each is `xfail(strict=True)`. Remove the marker in the pull request that fixes it.
+
+| Defect | Tests |
+|---|---|
+| F1 | `test_F1_alerts_without_token_is_401`, `test_F1_alerts_with_forged_token_is_401`, `test_F1_user_sees_only_own_alerts` |
+| F2 | `test_F2_infinite_amount_is_rejected` (ledger), `test_F2_infinite_amount_does_not_break_alerts` (notification) |
+| F3 | `test_F3a_large_transaction_succeeds_while_redis_is_down`, `test_F3b_retry_with_same_idempotency_key_stores_one_transaction` |
+| F4 | `test_F4_listener_recovers_or_reports_unhealthy_after_connection_loss`, `test_F4_event_missing_a_field_does_not_stop_later_alerts` |
+| F5 | `test_F5_alert_survives_service_restart` |
+| F6 | `test_F6a_fraction_of_a_cent_is_rejected`, `test_F6b_debit_larger_than_balance_is_409` |
+| F7 | `test_F7a_empty_password_is_rejected`, `test_F7b_deactivated_user_cannot_log_in` |
+| F8 | None yet. Comes with pull request 2 |
 
 ## Known issues
 
-See F1 to F20 in `docs/handover/audit.md`. None are fixed.
+See F1 to F20 in `docs/handover/audit.md`. None are fixed. F1 to F7 now have failing tests.
 
 Existing tests and data that must change when the defects are fixed:
 

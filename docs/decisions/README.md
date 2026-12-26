@@ -7,4 +7,4 @@ Each record is one file, `NNNN-short-title.md`, with these headings: Context, De
 
 | # | Decision | Date |
 |---|---|---|
-| | None yet. The first comes with M1 pull request 1 | |
+| [0001](0001-test-strategy.md) | Test strategy for milestone 1 | 26 Dec 2026 |

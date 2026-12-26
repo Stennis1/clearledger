@@ -73,7 +73,17 @@ Not yet verified:
 docker compose -f docker-compose.integration.yml up --build -d   # expected to stall, see F8
 ```
 
-There are no unit tests yet. Add the test command here when the first ones land.
+Unit tests, verified on the laptop on 26 December 2026 (40 passed, 14 expected failures):
+
+```bash
+make test-venv        # once: .venv with the services' and test requirements
+make test-deps-up     # throwaway PostgreSQL and Redis on 127.0.0.1:55432 and :56379
+make test             # each service in its own pytest session, with branch coverage
+make test-deps-down   # remove the test containers
+```
+
+Defect tests are strict expected failures (`xfail(strict=True)`). When a fix makes one pass, remove its marker.
+See `docs/decisions/0001-test-strategy.md`.
 
 ## Target choices
 

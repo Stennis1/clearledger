@@ -6,7 +6,8 @@
 	open-ui open-argocd open-grafana open-vault open-falco open-litmus \
 	check-0 check-1 check-2 check-3 check-4 check-5 check-6 check-7 check-65 check-75 check-all \
 	demo-6 demo-7 demo-65 fix-65-prereqs fix-argocd push-infra-manifests connect-litmus \
-	runner-status runner-logs doctor reclaim snapshot restore snapshots
+	runner-status runner-logs doctor reclaim snapshot restore snapshots \
+	test-venv test-deps-up test-deps-down test
 
 .DEFAULT_GOAL := help
 
@@ -26,6 +27,12 @@ help:
 	@echo "$(CYAN)Getting started:$(NC)"
 	@echo "  make setup        Provision the Multipass VM and install MicroK8s"
 	@echo "  make stage-0      Stage 0 README + deploy steps in LAB-GUIDE §0.5"
+	@echo ""
+	@echo "$(CYAN)Unit tests (this fork):$(NC)"
+	@echo "  make test-venv      Create .venv with the services' and test requirements"
+	@echo "  make test-deps-up   Start throwaway PostgreSQL and Redis for the tests"
+	@echo "  make test           Run each service's tests with branch coverage"
+	@echo "  make test-deps-down Stop and remove the test containers"
 	@echo ""
 	@echo "$(CYAN)Stage navigation:$(NC)"
 	@echo "  make stage-0      Raw Kubernetes — the running system"
@@ -306,6 +313,30 @@ integration-down:
 
 integration-test:
 	BASE_URL=http://localhost:3000 bash scripts/test-frontend-integration.sh
+
+# ── Unit tests (this fork) ─────────────────────────────────────────────────────
+# Each service runs as its own pytest session, because all three import a module called `main`.
+SERVICES  := auth-service ledger-service notification-service
+VENV      := .venv
+TEST_COMPOSE := docker compose -f docker-compose.test.yml
+
+test-venv:
+	python3 -m venv $(VENV)
+	$(VENV)/bin/pip install --retries 10 --timeout 60 \
+	  $(foreach s,$(SERVICES),-r app/$(s)/requirements.txt) -r requirements-test.txt
+
+test-deps-up:
+	$(TEST_COMPOSE) up -d --wait
+
+test-deps-down:
+	$(TEST_COMPOSE) down
+
+test:
+	@status=0; for s in $(SERVICES); do \
+	  echo "$(CYAN)── $$s ──$(NC)"; \
+	  $(VENV)/bin/pytest app/$$s --cov=app/$$s --cov-branch --cov-report=term \
+	    --cov-config=pytest.ini || status=1; \
+	done; exit $$status
 
 OPEN_CMD := $(shell \
   if command -v open > /dev/null 2>&1; then echo "open"; \

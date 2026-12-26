@@ -82,7 +82,7 @@ Twenty defects need fixing. The first eight are in the application, so they come
 | F1 | Anyone can read every user’s large-transaction alerts without logging in | Tested: `/alerts` returned user IDs and amounts with no token | M1 |
 | F2 | One user can break alerts for everyone. An amount of `1e999` is accepted, then `/alerts` returns 500 | Tested. The user’s balance also becomes `null` | M1 |
 | F3 | If Redis is down, a large transaction is saved but the client sees an error. A retry records it twice | Tested: two “failed” posts of 20,000 left a balance of 40,000 | M1 |
-| F4 | After Redis restarts, alerts stop permanently while the health check still says `ok` | Tested: the listener thread died and later alerts never arrived | M1 |
+| F4 | After Redis restarts, alerts stop permanently while the health check still says `ok` | Tested: the listener thread died and later alerts never arrived. *Added 26 Dec 2026, tested:* a valid JSON event with a missing field also kills the listener (`KeyError`), because only malformed JSON is caught | M1 |
 | F5 | All alerts vanish when notification-service restarts | Tested. *Added 26 Dec 2026:* alert IDs are `ALT-{count+1}`, so after a restart the numbers start again and repeat | M1 |
 | F6 | Money is stored as floating point, fractions of a cent are accepted, and debits can overdraw | Tested: `0.001` accepted, and a 5,000 debit on an empty account succeeded | M1 |
 | F7 | Empty passwords are accepted, and deactivated users can still log in | Tested. *Added 26 Dec 2026:* no endpoint can deactivate a user; only the database can. A deactivated user's existing token stays valid until it expires, up to 60 minutes, because `/verify` does not check the user | M1 |
