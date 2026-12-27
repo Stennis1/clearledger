@@ -1,0 +1,34 @@
+# Throwaway PostgreSQL and Redis for the unit tests. Data lives in memory (tmpfs) and is gone after `down`.
+# Usage: make test-deps-up && make test && make test-deps-down
+# The password below is a local test value, not a secret. Every credential in this repository is treated as public.
+name: clearledger-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: clearledger_test
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d clearledger_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    mem_limit: 256m
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    mem_limit: 64m
